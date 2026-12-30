@@ -1,0 +1,11 @@
+{
+  "name": "cursor-atelier",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Free original cursor designer with live test stage, SVG download and ready-to-paste CSS.",
+  "scripts": {
+    "test": "node --test"
+  }
+}
