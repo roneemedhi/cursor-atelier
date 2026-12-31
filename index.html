@@ -1,20 +1,159 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cursor Atelier</title><meta name="description" content="Design an original cursor, test it live, then export SVG and ready-to-paste CSS."><style>:root{--bg:#fdf2f8;--card:#fff;--ink:#500724;--line:#fbcfe8;--input:#fff1f2;--accent:#db2777;--hero:linear-gradient(135deg,#831843,#db2777,#8b5cf6)}*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink)}header{display:flex;justify-content:space-between;gap:20px;padding:34px clamp(18px,5vw,64px);background:var(--hero);color:white}h1{font-size:clamp(2.2rem,6vw,4.8rem);line-height:.95;margin:.1em 0}.eyebrow{text-transform:uppercase;letter-spacing:.16em;font-weight:800}main{padding:24px clamp(18px,5vw,64px);display:grid;gap:20px}.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:0 18px 50px #0002}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}label{display:grid;gap:6px;font-weight:700}input,select,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--input);color:var(--ink)}button{border:0;border-radius:999px;padding:12px 18px;background:var(--accent);color:white;font-weight:800;cursor:pointer}button.secondary{background:var(--ink)}.profile{display:flex;flex-wrap:wrap;gap:10px;align-items:end;padding:14px clamp(18px,5vw,64px);background:var(--card);border-bottom:1px solid var(--line)}.profile label{min-width:220px}footer{padding:24px;text-align:center}footer a{color:inherit}.dark{--bg:#0d1020;--card:#171b31;--ink:#f5f3ff;--line:#39406b;--input:#10142a}@media(max-width:640px){header{flex-direction:column}button{width:100%}.profile button{width:auto}}#stage{min-height:320px;display:grid;place-items:center;background:radial-gradient(circle at 30% 20%,#fbcfe8,transparent 35%),linear-gradient(135deg,#fdf2f8,#ede9fe);color:#500724;border-radius:24px;font-size:1.4rem;font-weight:900;text-align:center;padding:24px}pre{white-space:pre-wrap;background:#111827;color:#f9fafb;padding:16px;border-radius:16px}
-/* release fixes 2026-12-30: no stretched pills, visible controls, initial states */
-header{align-items:flex-start}
-#theme{align-self:flex-start;flex:0 0 auto;height:44px;min-height:44px;padding:0 20px;line-height:1}
-button{align-self:start;justify-self:start;min-height:44px;height:auto;line-height:1.2}
-.grid>button{width:auto}
-input,select,textarea{min-height:44px}
-input[type=color]{height:48px;min-height:48px;padding:4px;cursor:pointer}
-input[type=range]{min-height:32px;padding:0;accent-color:var(--accent)}
-label>span{font-weight:800}
-.empty-state{border:2px dashed var(--line);border-radius:24px;padding:28px;text-align:center;background:var(--card)}
-.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-@media(max-width:640px){.grid>button{width:100%}#theme{width:auto}}
-</style></head><body><header><div><p class="eyebrow">Free forever · No paywall · Local-first</p><h1>Cursor Atelier</h1><p>Design an original cursor, test it live, then export SVG and ready-to-paste CSS.</p></div><button id="theme" aria-label="Toggle theme">Theme</button></header><div class="profile"><label>Free local profile <input id="profileName" placeholder="Your name"></label><button id="saveProfile">Save locally</button><span id="profileState">Free access, no account needed. Profile stays in this browser.</span></div><main><section class="grid"><div class="card"><h2>Design</h2><div class="grid"><label>Shape<select id="shape"><option value="arrow">Arrow</option><option value="spark">Spark</option><option value="heart">Heart</option><option value="ring">Ring</option></select></label><label>Colour<input id="color" type="color" value="#db2777"></label><label>Outline<input id="outline" type="color" value="#ffffff"></label><label>Size<input id="size" type="range" min="24" max="72" value="40"><span id="sizeOut">40 px</span></label></div><button id="download">Download SVG</button> <button id="copy" class="secondary">Copy CSS</button><pre id="css">body {
-  cursor: url("data:image/svg+xml,...") 4 4, auto;
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cursor Atelier</title>
+<meta name="description" content="Design an original cursor, test it live, then export SVG and ready-to-paste CSS.">
+<script>
+/* Theme init before first paint: stored choice wins, else OS preference. No FOUC. */
+try{var t=localStorage.getItem('theme');document.documentElement.dataset.theme=(t==='dark'||t==='light')?t:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');}catch(e){document.documentElement.dataset.theme='light';}
+</script>
+<style>
+:root,[data-theme="light"]{
+  color-scheme:light;
+  --bg-primary:#fdf2f8;--bg-surface:#ffffff;--bg-input:#fff1f2;
+  --text-primary:#500724;--text-secondary:#831843;
+  --border-subtle:#f9a8d4;--border-strong:#be185d;
+  --accent-primary:#be185d;--accent-text:#ffffff;
+  --secondary-bg:#500724;--secondary-text:#ffffff;
+  --code-bg:#111827;--code-text:#f9fafb;
+  --stage-bg:radial-gradient(circle at 30% 20%,#fbcfe8,transparent 35%),linear-gradient(135deg,#fdf2f8,#ede9fe);
+  --stage-text:#500724;
+  --hero:linear-gradient(135deg,#831843,#be185d,#6d28d9);--hero-text:#ffffff;
+  --focus-ring:#6d28d9;
 }
-
-Your exact CSS appears here and updates as you design.</pre></div><div id="stage"><div><div id="cursorPreview" aria-label="Cursor preview"><svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 64 64"><path d="M8 4 L44 28 L28 32 L38 50 L30 54 L20 37 L10 48 Z" fill="#db2777" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/></svg></div>Move your pointer here<br><small>Your custom cursor is live in this stage. The large preview updates with every change.</small></div></div></section></main><footer>© Ronee Medhi · <a href="https://productbyronee.me">productbyronee.me</a> · <a href="https://www.linkedin.com/in/roneemedhi">LinkedIn</a></footer><script type="module">const pn=document.querySelector('#profileName'),ps=document.querySelector('#profileState');pn.value=localStorage.getItem('profileName')||'';if(pn.value)ps.textContent='Welcome back, '+pn.value+'. Free local profile active.';document.querySelector('#saveProfile').onclick=()=>{localStorage.setItem('profileName',pn.value.trim());ps.textContent=pn.value.trim()?'Welcome, '+pn.value.trim()+'. Saved only in this browser.':'Free access, no account needed.'};const themeBtn=document.querySelector('#theme');themeBtn.onclick=()=>{document.body.classList.toggle('dark');localStorage.setItem('theme',document.body.classList.contains('dark')?'dark':'light')};if(localStorage.getItem('theme')==='dark')document.body.classList.add('dark');
-function cursorSvg(shape,color,outline,size){const paths={arrow:'M8 4 L44 28 L28 32 L38 50 L30 54 L20 37 L10 48 Z',spark:'M32 2 L38 24 L60 30 L38 36 L32 58 L26 36 L4 30 L26 24 Z',heart:'M32 56 C8 38 6 18 20 10 C28 6 32 12 32 16 C32 12 36 6 44 10 C58 18 56 38 32 56 Z',ring:'M32 6 A26 26 0 1 0 32 58 A26 26 0 1 0 32 6 M32 24 A8 8 0 1 1 32 40 A8 8 0 1 1 32 24'};return`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 64 64"><path d="${paths[shape]}" fill="${color}" stroke="${outline}" stroke-width="3" stroke-linejoin="round"/></svg>`}function cursorCss(svg){return`cursor: url("data:image/svg+xml,${encodeURIComponent(svg)}") 4 4, auto;`}
-const $=id=>document.querySelector('#'+id);function render(){const svg=cursorSvg($('shape').value,$('color').value,$('outline').value,+$('size').value);const css=cursorCss(svg);$('stage').style.cursor=css.replace('cursor: ','').replace(';','');$('css').textContent='body {\n  '+css+'\n}';$('sizeOut').textContent=$('size').value+' px';$('cursorPreview').innerHTML=svg.replace('width="'+$('size').value+'"','width="96"').replace('height="'+$('size').value+'"','height="96"');return{svg,css}}document.querySelectorAll('input,select').forEach(e=>e.oninput=render);$('download').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([render().svg],{type:'image/svg+xml'}));a.download='cursor.svg';a.click()};$('copy').onclick=async()=>{await navigator.clipboard.writeText(render().css);$('copy').textContent='Copied'};render();</script></body></html>
+[data-theme="dark"]{
+  color-scheme:dark;
+  --bg-primary:#0d1020;--bg-surface:#171b31;--bg-input:#10142a;
+  --text-primary:#f5f3ff;--text-secondary:#e9d5ff;
+  --border-subtle:#4b5480;--border-strong:#a5b4fc;
+  --accent-primary:#db2777;--accent-text:#ffffff;
+  --secondary-bg:#f5f3ff;--secondary-text:#171b31;
+  --code-bg:#0b1120;--code-text:#f9fafb;
+  --stage-bg:radial-gradient(circle at 30% 20%,#831843,transparent 40%),linear-gradient(135deg,#1e1b3a,#2a1240);
+  --stage-text:#f5f3ff;
+  --hero:linear-gradient(135deg,#831843,#be185d,#6d28d9);--hero-text:#ffffff;
+  --focus-ring:#f9a8d4;
+}
+*{box-sizing:border-box}
+html,body{max-width:100%}
+body{margin:0;min-height:100dvh;display:flex;flex-direction:column;font-family:Inter,system-ui,sans-serif;background:var(--bg-primary);color:var(--text-primary);overflow-x:clip}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;padding:28px clamp(18px,5vw,64px);background:var(--hero);color:var(--hero-text)}
+h1{font-size:clamp(2.2rem,6vw,4rem);line-height:.95;margin:.1em 0}
+.eyebrow{text-transform:uppercase;letter-spacing:.16em;font-weight:800;margin:0}
+header p{margin:.4em 0 0}
+#theme{align-self:flex-start;flex:0 0 auto;height:44px;min-height:44px;padding:0 20px;line-height:1}
+main{flex:1;width:100%;max-width:1280px;margin:0 auto;padding:24px clamp(18px,5vw,64px);display:grid;align-content:center;gap:20px}
+.card{background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:24px;padding:22px;box-shadow:0 18px 50px #0002;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:16px}
+.grid>*{min-width:0}
+label{display:grid;gap:6px;font-weight:700;min-width:0}
+label>span{font-weight:800;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+output{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85rem;font-weight:700;color:var(--text-secondary)}
+input,select,textarea{width:100%;min-width:0;min-height:44px;padding:12px;border-radius:12px;border:1px solid var(--border-strong);background:var(--bg-input);color:var(--text-primary);font-size:1rem}
+input::placeholder{color:var(--text-secondary);opacity:1}
+input[type=color]{height:48px;min-height:48px;padding:4px;cursor:pointer}
+input[type=range]{min-height:44px;padding:0;accent-color:var(--accent-primary)}
+button{border:0;border-radius:999px;min-height:44px;padding:12px 20px;background:var(--accent-primary);color:var(--accent-text);font-weight:800;font-size:1rem;line-height:1.2;cursor:pointer;align-self:start;justify-self:start}
+button.secondary{background:var(--secondary-bg);color:var(--secondary-text)}
+:focus-visible{outline:3px solid var(--focus-ring);outline-offset:2px}
+header :focus-visible{outline-color:#ffffff;box-shadow:0 0 0 6px #500724}
+.profile{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;padding:14px clamp(18px,5vw,64px);background:var(--bg-surface);border-bottom:1px solid var(--border-subtle)}
+.profile label{flex:0 1 240px;min-width:min(220px,100%)}
+.profile button{flex:0 0 auto;align-self:flex-end}
+#profileState{flex:1 1 200px;align-self:flex-end;padding-bottom:12px;line-height:1.4;color:var(--text-secondary)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.actions button{min-height:48px}
+.css-label{font-weight:800;margin:18px 0 8px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-all;max-height:180px;overflow:auto;background:var(--code-bg);color:var(--code-text);padding:16px;border-radius:16px;margin:0;font-size:.82rem;line-height:1.5}
+#stage{min-height:380px;display:grid;place-items:center;background:var(--stage-bg);color:var(--stage-text);border:1px solid var(--border-subtle);border-radius:24px;font-size:1.4rem;font-weight:900;text-align:center;padding:24px;min-width:0}
+#stage p{margin:.3em 0}
+#stage small{font-size:1rem;font-weight:600;line-height:1.45;display:block}
+#cursorPreview svg{max-width:100%;height:auto}
+footer{margin-top:auto;padding:12px 24px;text-align:center}
+footer a{color:inherit;display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
+@media(min-width:900px){.workspace{grid-template-columns:1fr 1fr;align-items:stretch}}
+@media(max-width:640px){
+  header{flex-direction:column}
+  #theme{width:auto}
+  .profile label{flex:1 1 100%}
+  #profileState{flex:1 1 100%;padding-bottom:0}
+  .actions button{flex:1 1 140px;padding:12px 10px;white-space:nowrap}
+  #stage{min-height:320px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <p class="eyebrow">Free forever · No paywall · Local-first</p>
+    <h1>Cursor Atelier</h1>
+    <p>Design an original cursor, test it live, then export SVG and ready-to-paste CSS.</p>
+  </div>
+  <button id="theme" type="button" aria-label="Toggle theme" aria-pressed="false">Theme</button>
+</header>
+<div class="profile">
+  <label>Free local profile <input id="profileName" placeholder="Your name" autocomplete="name"></label>
+  <button id="saveProfile" type="button">Save locally</button>
+  <span id="profileState" role="status">Free access, no account needed. Profile stays in this browser.</span>
+</div>
+<main>
+  <section class="grid workspace">
+    <div class="card">
+      <h2>Design</h2>
+      <div class="grid">
+        <label><span>Shape</span><select id="shape"><option value="arrow">Arrow</option><option value="spark">Spark</option><option value="heart">Heart</option><option value="ring">Ring</option></select></label>
+        <label><span>Colour <output id="colorHex" for="color">#DB2777</output></span><input id="color" type="color" value="#db2777"></label>
+        <label><span>Outline <output id="outlineHex" for="outline">#FFFFFF</output></span><input id="outline" type="color" value="#ffffff"></label>
+        <label><span>Size <output id="sizeOut" for="size">40 px</output></span><input id="size" type="range" min="24" max="72" value="40"></label>
+      </div>
+      <div class="actions">
+        <button id="download" type="button">Download SVG</button>
+        <button id="copy" type="button" class="secondary">Copy CSS</button>
+      </div>
+      <p class="css-label" id="cssLabel">Exact CSS, updates as you design</p>
+      <pre id="css" tabindex="0" aria-labelledby="cssLabel">Your exact CSS appears here and updates as you design.</pre>
+    </div>
+    <div id="stage">
+      <div>
+        <div id="cursorPreview" role="img" aria-label="Cursor preview"><svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 64 64"><path d="M8 4 L44 28 L28 32 L38 50 L30 54 L20 37 L10 48 Z" fill="#db2777" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/></svg></div>
+        <p>Move your pointer here</p>
+        <small>Your custom cursor is live in this stage. The large preview updates with every change.</small>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>© Ronee Medhi · <a href="https://productbyronee.me">productbyronee.me</a> · <a href="https://www.linkedin.com/in/roneemedhi">LinkedIn</a></footer>
+<script type="module">
+const pn=document.querySelector('#profileName'),ps=document.querySelector('#profileState');
+pn.value=localStorage.getItem('profileName')||'';
+if(pn.value)ps.textContent='Welcome back, '+pn.value+'. Free local profile active.';
+document.querySelector('#saveProfile').onclick=()=>{localStorage.setItem('profileName',pn.value.trim());ps.textContent=pn.value.trim()?'Welcome, '+pn.value.trim()+'. Saved only in this browser.':'Free access, no account needed.'};
+const themeBtn=document.querySelector('#theme');
+function syncThemeBtn(){themeBtn.setAttribute('aria-pressed',String(document.documentElement.dataset.theme==='dark'));}
+themeBtn.onclick=()=>{const next=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=next;try{localStorage.setItem('theme',next);}catch(e){}syncThemeBtn();};
+syncThemeBtn();
+function cursorSvg(shape,color,outline,size){const paths={arrow:'M8 4 L44 28 L28 32 L38 50 L30 54 L20 37 L10 48 Z',spark:'M32 2 L38 24 L60 30 L38 36 L32 58 L26 36 L4 30 L26 24 Z',heart:'M32 56 C8 38 6 18 20 10 C28 6 32 12 32 16 C32 12 36 6 44 10 C58 18 56 38 32 56 Z',ring:'M32 6 A26 26 0 1 0 32 58 A26 26 0 1 0 32 6 M32 24 A8 8 0 1 1 32 40 A8 8 0 1 1 32 24'};return`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 64 64"><path d="${paths[shape]}" fill="${color}" stroke="${outline}" stroke-width="3" stroke-linejoin="round"/></svg>`}
+function cursorCss(svg){return`cursor: url("data:image/svg+xml,${encodeURIComponent(svg)}") 4 4, auto;`}
+const $=id=>document.querySelector('#'+id);
+function render(){
+  const svg=cursorSvg($('shape').value,$('color').value,$('outline').value,+$('size').value);
+  const css=cursorCss(svg);
+  $('stage').style.cursor=css.replace('cursor: ','').replace(';','');
+  $('css').textContent='body {\n  '+css+'\n}';
+  $('sizeOut').textContent=$('size').value+' px';
+  $('colorHex').textContent=$('color').value.toUpperCase();
+  $('outlineHex').textContent=$('outline').value.toUpperCase();
+  $('cursorPreview').innerHTML=svg.replace('width="'+$('size').value+'"','width="96"').replace('height="'+$('size').value+'"','height="96"');
+  return{svg,css};
+}
+document.querySelectorAll('input,select').forEach(e=>e.oninput=render);
+$('download').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([render().svg],{type:'image/svg+xml'}));a.download='cursor.svg';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
+let copyTimer;
+$('copy').onclick=async()=>{await navigator.clipboard.writeText(render().css);$('copy').textContent='Copied';clearTimeout(copyTimer);copyTimer=setTimeout(()=>{$('copy').textContent='Copy CSS';},2000);};
+render();
+</script>
+</body>
+</html>
